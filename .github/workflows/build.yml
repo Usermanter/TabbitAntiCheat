@@ -1,0 +1,40 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Maven 打包
+        run: mvn -B -q package
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: TabbitAntiCheat-jar
+          path: target/TabbitAntiCheat-*.jar
+          if-no-files-found: error
+
+      - name: 附加到 Release（仅打 tag 时）
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: target/TabbitAntiCheat-*.jar

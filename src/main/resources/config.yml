@@ -1,0 +1,201 @@
+# ============================================================
+#  TabbitAntiCheat 配置文件  (Paper 1.21.11)
+#  改完务必执行 /ac reload
+#  所有检测都是"启发式"判定，建议先在测试服跑一周，按需调阈值
+# ============================================================
+
+settings:
+  # 提示前缀
+  prefix: "&8[&cAC&8] &r"
+  # 违规提示格式  %player% %check% %vl% %info%
+  alert-format: "&c[AC] &f玩家 &e%player% &f涉嫌 &c%check% &f作弊 &7(VL %vl%) &8%info%"
+  # 违规提示最短间隔（毫秒），防止刷屏
+  alert-cooldown: 700
+  # 记录保留条数（每位玩家）
+  max-log-entries: 200
+  # 控制台也打印提示
+  log-to-console: true
+
+# ------------------------------------------------------------
+#  惩罚设置
+# ------------------------------------------------------------
+punish:
+  # 达到某检测的 max-vl 后执行下面的命令，%player% %check% %vl% %info% 会被替换
+  commands:
+    - "kick %player% &c[AC] &f检测到作弊行为: &e%check%"
+  # 给玩家的提示（kick 前会先发一遍）
+  broadcast: "&c[AC] &e%player% &f因 &c%check% &f被系统踢出"
+
+# ------------------------------------------------------------
+#  各项检测的开关与阈值
+#  enabled: 是否启用   max-vl: 触发惩罚的违规等级（每次违规 +1，长时间不违规会自动衰减）
+# ------------------------------------------------------------
+checks:
+  # ---- 移动 ----
+  fly:
+    enabled: true
+    max-vl: 6
+    # 空中"悬停"多少 tick 判定为飞行（20 tick = 1 秒）
+    hover-ticks: 8
+    # 空中"上升"多少 tick 判定为飞行（正常跳跃约 6-7 tick 上升）
+    rise-ticks: 16
+    setback: true
+  speed:
+    enabled: true
+    max-vl: 8
+    # 单 tick 最大水平位移（0.42 约等于原版疾跑跳跃极限，略给余量）
+    max-speed: 0.45
+    # 漂浮/液体/冰面等环境的额外倍率
+    liquid-multiplier: 1.9
+    ice-multiplier: 1.7
+    setback: true
+  jesus:
+    enabled: true
+    max-vl: 5
+    # 在水面上"站住"多少 tick 判定
+    ticks: 8
+    setback: true
+  noclip:
+    enabled: true
+    max-vl: 3
+    setback: true
+
+  # ---- 战斗 ----
+  killaura:
+    enabled: true
+    max-vl: 8
+    # 视线与目标夹角超过该值仍然命中 -> 疑似杀戮光环（度）
+    max-angle: 75.0
+    # 1 秒内攻击不同目标数量超过该值 -> 多目标光环
+    multi-targets: 4
+  aimbot:
+    enabled: true
+    max-vl: 12
+    # 鼠标位移"最小公约数"低于该值且采样足够 -> 机器锁定
+    gcd-threshold: 0.006
+    min-samples: 40
+    # 只有最近多少毫秒内攻击过才判定（减少误判）
+    combat-window: 8000
+  reach:
+    enabled: true
+    max-vl: 6
+    # 最大攻击距离（原版约 3.0，给一点余量）
+    max-reach: 3.15
+    # 每 100ms 延迟补偿的上限
+    ping-compensation: 0.35
+  autoclicker:
+    enabled: true
+    max-vl: 6
+    # 每秒点击上限
+    max-cps: 16
+    # 低于该 CPS 不做"规律性"判定
+    consist-min-cps: 8
+    # 点击间隔标准差低于该值（毫秒）视为机器
+    consist-stddev: 6.0
+  criticals:
+    enabled: true
+    max-vl: 6
+    # 检测到假暴击时是否直接取消这次伤害
+    cancel-damage: false
+
+  # ---- 世界交互 ----
+  xray:
+    enabled: true
+    max-vl: 999          # 只告警不惩罚
+    # 统计样本：至少挖掉这么多"石头类"方块才开始判定
+    min-stone: 120
+    # 矿石占比超过该值 -> 告警
+    ratio: 0.12
+    # 是否用假矿（隐蔽矿物）干扰透视：需要 ProtocolLib，默认关闭
+    fake-ore: false
+  scaffold:
+    enabled: true
+    max-vl: 8
+    # 放置的方块在脚下，且视线与方块夹角超过该值（度）-> 累计
+    max-angle: 70.0
+    # 累计多少次才判定
+    buffer: 4
+  nuker:
+    enabled: true
+    max-vl: 6
+    # 同一 tick 内破坏方块数超过该值
+    per-tick: 3
+    # 1 秒内破坏方块数超过该值（排除创造/效率 V）
+    per-second: 16
+    cancel: true
+
+  # ---- 聊天 ----
+  chat:
+    enabled: true
+    max-vl: 5
+    # 两次发言最小间隔（毫秒）
+    min-interval: 700
+    # 完全相同内容的刷屏次数
+    duplicate-limit: 3
+    # 大写字母比例超过该值且长度 >= 12 视为刷屏
+    caps-ratio: 0.75
+    # 拦截 IP / 网址广告
+    block-advertisement: true
+    cancel: true
+
+  # ---- 反机器人 ----
+  antibot:
+    enabled: false
+    max-vl: 1
+    # 统计窗口（秒）
+    window: 10
+    # 窗口内最多允许的进服人数，超出则拒绝
+    max-joins: 12
+    # 进服后多少 tick 内完全不动 -> 怀疑是假人（仅告警）
+    idle-ticks: 100
+    kick-message: "&c服务器检测到异常连接，请稍后再试"
+
+# ------------------------------------------------------------
+#  客户端检测（Wurst / Meteor 等作弊端）
+# ------------------------------------------------------------
+client-check:
+  enabled: true
+  # 检测到后是否立即踢出
+  kick: true
+  # 进服后第 N tick 再复查一次（客户端 brand 是延迟上报的）
+  recheck-ticks: [40, 100, 200]
+  kick-message: |
+    &c&l[AC] &r&f检测到违规客户端
+    &7你的客户端被识别为: &e%client%
+    &7请使用原版客户端重新连接服务器
+  # 特征关键字（不区分大小写，命中即判定；尽量写精确的模组名）
+  signatures:
+    - "wurst"
+    - "meteor"
+    - "meteor-client"
+    - "aristois"
+    - "impact"
+    - "bleachhack"
+    - "inertia"
+    - "seppuku"
+    - "konas"
+    - "future"
+    - "rusherhack"
+    - "sigma"
+    - "liquidbounce"
+    - "novoline"
+    - "astolfo"
+    - "crypt"
+    - "flux"
+    - "rise"
+    - "tenacity"
+    - "drip"
+    - "exhibition"
+    - "azura"
+    - "whiteout"
+    - "lambda"
+    - "kiwi"
+    - "moonlight"
+  # 额外的自定义频道关键字（有些作弊端只注册 payload 频道）
+  channel-signatures:
+    - "wurst"
+    - "meteor"
+    - "aristois"
+    - "bleachhack"
+    - "liquidbounce"
+    - "konas"

@@ -1,0 +1,40 @@
+name: TabbitAntiCheat
+version: '${project.version}'
+main: com.tabbit.ac.AntiCheatPlugin
+api-version: '1.21'
+authors: [Tabbit]
+description: 轻量反作弊 - 防飞行/加速/战斗/世界交互/客户端检测
+folia-supported: false
+
+commands:
+  anticheat:
+    description: 反作弊主指令
+    usage: /ac help
+    aliases: [ac, grim, tac]
+    permission: anticheat.use
+
+permissions:
+  anticheat.use:
+    description: 使用 /ac 指令的基础权限
+    default: op
+  anticheat.alerts:
+    description: 接收违规提示
+    default: op
+  anticheat.reload:
+    description: 重载配置
+    default: op
+  anticheat.logs:
+    description: 查询违规记录
+    default: op
+  anticheat.exempt:
+    description: 给予/取消玩家豁免权
+    default: op
+  anticheat.punish:
+    description: 手动惩罚玩家
+    default: op
+  anticheat.bypass:
+    description: 完全绕过反作弊检测（仅服主）
+    default: false
+  anticheat.alerts.auto:
+    description: 进服自动开启违规提示
+    default: op

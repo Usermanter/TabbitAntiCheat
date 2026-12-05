@@ -1,0 +1,26 @@
+# ---- Maven ----
+target/
+pom.xml.versionsBackup
+
+# ---- 编译输出 ----
+build/
+out/
+*.class
+
+# ---- IDE ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# ---- 系统 ----
+.DS_Store
+Thumbs.db
+
+# ---- 日志 / 临时文件 ----
+*.log
+logs/
